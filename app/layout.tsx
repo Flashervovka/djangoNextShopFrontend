@@ -28,7 +28,6 @@ export const metadata: Metadata = {
 
 async function SidebarLoader() {
   const categories = await getCategories();
-  // TODO сделать типизацию правильной, когда с бека будет приходить правильная пагинация
   return <AppSidebar data={categories} />;
 }
 
@@ -38,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="ru"
       className={cn('h-full', geistSans.variable, geistMono.variable, inter.variable, 'font-sans')}
     >
-      <body className="bg-background text-foreground min-h-screen overflow-hidden antialiased">
+      <body className="bg-background text-foreground h-screen overflow-hidden antialiased">
         <SidebarProvider>
           <Suspense fallback={<div className="bg-muted/30 w-64 shrink-0" />}>
             <SidebarLoader />
@@ -46,7 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           <SidebarInset
             className={cn(
-              'overflow-y-auto p-6',
+              'flex h-svh flex-col overflow-hidden',
+              'px-6',
               'md:peer-data-[variant=inset]:m-0',
               'md:peer-data-[variant=inset]:rounded-none',
               'md:peer-data-[variant=inset]:shadow-none',
@@ -54,14 +54,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               'bg-green-700'
             )}
           >
-            <header className="flex items-center justify-between border-b pb-4">
+            <header className="flex shrink-0 items-center justify-between border-b pb-4">
               <SidebarTrigger className="md:hidden" />
               <span className="text-lg font-medium">text in header</span>
             </header>
 
-            <div className="mt-6 flex-1">{children}</div>
+            <div className="mt-4 flex min-h-0 flex-1 flex-col">{children}</div>
 
-            <footer className="mt-auto">
+            <footer className="shrink-0 border-t py-3">
               <span className="text-xl font-semibold">Footer item here</span>
             </footer>
           </SidebarInset>

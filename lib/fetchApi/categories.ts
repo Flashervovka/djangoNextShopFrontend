@@ -1,4 +1,4 @@
 import { get } from '@/lib/fetchApi/utils';
-import { ICategory, PaginatedResponse } from '@/models';
+import { ICategory } from '@/models';
 
-export const getCategories = () => get<PaginatedResponse<ICategory>>('categories/');
+export const getCategories = () => get<ICategory[]>('categories/');
