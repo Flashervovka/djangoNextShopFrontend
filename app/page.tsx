@@ -1,9 +1,7 @@
-import { BasePage } from '@/app/components';
-
 export default function Home() {
   return (
     <main>
-      <BasePage />
+      <div>Главная страница</div>
     </main>
   );
 }

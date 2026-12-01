@@ -1,27 +1,84 @@
-import { AppSidebar } from '@/app/components/pages/components';
-import { SidebarTrigger } from '@/components/ui/sidebar';
+'use client';
 
-export const BasePage = () => {
+import { useEffect, useState } from 'react';
+
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { IProduct, PaginatedResponse } from '@/models';
+
+interface BasePageProps {
+  slug: string;
+}
+
+export const BasePage = ({ slug }: BasePageProps) => {
+  const [data, setData] = useState<PaginatedResponse<IProduct> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
+        const res = await fetch(`${base}/products/by-category/${slug}/`);
+        if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
+        const result: PaginatedResponse<IProduct> = await res.json();
+        setData(result);
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error('Не удалось загрузить'));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [slug]);
+
+  if (loading) return <div className="p-4 text-gray-500">Загрузка товаров…</div>;
+  if (error) return <div className="p-4 text-red-500">Ошибка: {error.message}</div>;
+
   return (
-    <div className="flex h-full min-h-screen flex-col md:flex-row">
-      <AppSidebar />
+    <section className="flex min-h-0 w-full flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
+      <h2 className="mb-4 shrink-0 text-2xl font-bold text-gray-900">Товары категории «sushi»</h2>
 
-      <main className="flex-1 bg-green-700 p-6">
-        <header className="flex items-center justify-between border-b pb-4">
-          {/* Кнопка-триггер: видна только на мобильных */}
-          <SidebarTrigger className="md:hidden" />
+      <ScrollArea className="min-h-0 w-full flex-1 pr-4">
+        <div className="w-full">
+          <div className="flex w-full flex-wrap gap-4">
+            {data?.results?.map((product) => (
+              <article
+                key={product.id}
+                // w-full на мобильных, md:w-[240px] на планшетах и выше
+                // p-3 вместо p-4 — чуть меньше отступы внутри карточки
+                className="flex w-full shrink-0 flex-col overflow-hidden rounded-xl bg-white shadow-sm transition-shadow hover:shadow-md md:w-[240px]"
+              >
+                <div className="aspect-square w-full overflow-hidden bg-gray-100">
+                  {product.image ? (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-4xl">🍜</div>
+                  )}
+                </div>
 
-          <span className="text-lg font-medium">text in header</span>
-        </header>
-
-        <div className="mt-6">
-          <h2 className="mb-4 text-3xl leading-tight font-bold">Article Title Here</h2>
+                <div className="flex flex-1 flex-col gap-2 p-3">
+                  <h3 className="text-base font-semibold text-gray-900">{product.name}</h3>
+                  <p className="line-clamp-2 text-sm text-gray-500">{product.description}</p>
+                  <div className="mt-auto flex items-center justify-between pt-2">
+                    <span className="text-lg font-bold text-gray-900">
+                      {Number(product.price).toLocaleString('ru-RU')} ₽
+                    </span>
+                    <button className="rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-orange-600">
+                      В корзину
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
-
-        <footer>
-          <span className="text-xl font-semibold">Footer item here</span>
-        </footer>
-      </main>
-    </div>
+      </ScrollArea>
+    </section>
   );
 };
