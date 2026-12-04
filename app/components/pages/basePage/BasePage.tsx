@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSidebar } from '@/components/ui/sidebar';
 import { IProduct, PaginatedResponse } from '@/models';
 
 interface BasePageProps {
@@ -13,6 +14,7 @@ export const BasePage = ({ slug }: BasePageProps) => {
   const [data, setData] = useState<PaginatedResponse<IProduct> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const { setOpenMobile } = useSidebar();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -29,7 +31,7 @@ export const BasePage = ({ slug }: BasePageProps) => {
         setLoading(false);
       }
     };
-
+    setOpenMobile(false);
     fetchProducts();
   }, [slug]);
 
@@ -38,7 +40,9 @@ export const BasePage = ({ slug }: BasePageProps) => {
 
   return (
     <section className="flex min-h-0 w-full flex-1 flex-col px-4 pb-4 sm:px-6 lg:px-8">
-      <h2 className="mb-4 shrink-0 text-2xl font-bold text-gray-900">Товары категории «sushi»</h2>
+      <h2 className="mb-4 shrink-0 text-2xl font-bold tracking-tight text-gray-900">
+        {data?.results[0].category_name}
+      </h2>
 
       <ScrollArea className="min-h-0 w-full flex-1 pr-4">
         <div className="w-full">
@@ -46,9 +50,7 @@ export const BasePage = ({ slug }: BasePageProps) => {
             {data?.results?.map((product) => (
               <article
                 key={product.id}
-                // w-full на мобильных, md:w-[240px] на планшетах и выше
-                // p-3 вместо p-4 — чуть меньше отступы внутри карточки
-                className="flex w-full shrink-0 flex-col overflow-hidden rounded-xl bg-white shadow-sm transition-shadow hover:shadow-md md:w-[240px]"
+                className="flex w-full shrink-0 flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:shadow-lg md:w-[240px]"
               >
                 <div className="aspect-square w-full overflow-hidden bg-gray-100">
                   {product.image ? (
@@ -65,11 +67,14 @@ export const BasePage = ({ slug }: BasePageProps) => {
                 <div className="flex flex-1 flex-col gap-2 p-3">
                   <h3 className="text-base font-semibold text-gray-900">{product.name}</h3>
                   <p className="line-clamp-2 text-sm text-gray-500">{product.description}</p>
-                  <div className="mt-auto flex items-center justify-between pt-2">
+                  <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-2">
                     <span className="text-lg font-bold text-gray-900">
                       {Number(product.price).toLocaleString('ru-RU')} ₽
                     </span>
-                    <button className="rounded-lg bg-orange-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-orange-600">
+                    <button
+                      type="button"
+                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+                    >
                       В корзину
                     </button>
                   </div>

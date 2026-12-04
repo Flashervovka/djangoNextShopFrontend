@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Inter } from 'next/font/google';
 import { Suspense } from 'react';
 
-import { AppSidebar } from '@/app/components/pages/components';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { AppSidebar, Header } from '@/app/components/pages/components';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { getCategories } from '@/lib/fetchApi';
 import { cn } from '@/lib/utils';
 
@@ -46,7 +46,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SidebarInset
             className={cn(
               'flex h-svh flex-col overflow-hidden',
-              'px-6',
               'md:peer-data-[variant=inset]:m-0',
               'md:peer-data-[variant=inset]:rounded-none',
               'md:peer-data-[variant=inset]:shadow-none',
@@ -54,10 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               'bg-green-700'
             )}
           >
-            <header className="flex shrink-0 items-center justify-between border-b pb-4">
-              <SidebarTrigger className="md:hidden" />
-              <span className="text-lg font-medium">text in header</span>
-            </header>
+            <Header />
 
             <div className="mt-4 flex min-h-0 flex-1 flex-col">{children}</div>
 

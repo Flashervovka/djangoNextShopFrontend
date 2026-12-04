@@ -19,10 +19,12 @@ interface IProps {
 export const AppSidebar = ({ data }: IProps) => {
   return (
     <Sidebar variant="inset">
-      <SidebarHeader className="h-15">
-        <div className="h-[10px] pt-2">будет логотип</div>
+      <SidebarHeader className="hidden md:block">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-600 text-sm font-bold text-white">
+          SM
+        </span>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="pt-1">
         <ScrollArea className="h-[90vh]">
           <SidebarMenu>
             {data.map((item) => (
@@ -31,7 +33,6 @@ export const AppSidebar = ({ data }: IProps) => {
           </SidebarMenu>
         </ScrollArea>
       </SidebarContent>
-
       <SidebarFooter />
     </Sidebar>
   );
