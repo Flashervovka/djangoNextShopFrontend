@@ -1,11 +1,11 @@
 import type { NextConfig } from 'next';
 
-const DJANGO_URL = process.env.DJANGO_URL ?? 'http://localhost:8000';
+const MEDIA_URL = process.env.MEDIA_URL ?? 'http://localhost:8000';
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: false,
+  partialPrefetching: false,
   turbopack: {
     rules: {
       '*.css': {
@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/media/:path*',
-        destination: `${DJANGO_URL}/media/:path*`,
+        destination: `${MEDIA_URL}/media/:path*`,
       },
     ];
   },
