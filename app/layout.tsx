@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import './globals.css';
 
 import type { Metadata } from 'next';
@@ -8,6 +9,7 @@ import { AppSidebar, Header } from '@/app/components/pages/components';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { getCategories } from '@/lib/fetchApi';
 import { cn } from '@/lib/utils';
+import { ICategory } from '@/models';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -27,7 +29,12 @@ export const metadata: Metadata = {
 };
 
 async function SidebarLoader() {
-  const categories = await getCategories();
+  let categories: ICategory[] = [];
+  try {
+    categories = await getCategories();
+  } catch (e) {
+    console.error('API unavailable:', e);
+  }
   return <AppSidebar data={categories} />;
 }
 
